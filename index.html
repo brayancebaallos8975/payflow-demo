@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PayFlow</title>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+
+        body{
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg,#0f172a,#1e293b);
+            height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            color:white;
+        }
+
+        .contenedor{
+
+            width:420px;
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(10px);
+            border:1px solid rgba(255,255,255,0.1);
+
+            padding:35px;
+            border-radius:20px;
+
+            box-shadow:0 10px 30px rgba(0,0,0,0.4);
+
+            animation: aparecer 0.8s ease;
+        }
+
+        @keyframes aparecer{
+
+            from{
+                opacity:0;
+                transform:translateY(20px);
+            }
+
+            to{
+                opacity:1;
+                transform:translateY(0);
+            }
+        }
+
+        .logo{
+
+            text-align:center;
+            margin-bottom:20px;
+        }
+
+        .logo img{
+
+            width:90px;
+            margin-bottom:10px;
+        }
+
+        .logo h1{
+
+            font-size:32px;
+            color:#38bdf8;
+        }
+
+        .logo p{
+
+            color:#cbd5e1;
+            font-size:14px;
+        }
+
+        input, select{
+
+            width:100%;
+            padding:14px;
+
+            border:none;
+            border-radius:12px;
+
+            margin-top:12px;
+            margin-bottom:18px;
+
+            background:#f1f5f9;
+            font-size:15px;
+        }
+
+        button{
+
+            width:100%;
+            padding:14px;
+
+            border:none;
+            border-radius:12px;
+
+            background: linear-gradient(90deg,#0ea5e9,#2563eb);
+
+            color:white;
+            font-size:16px;
+            font-weight:bold;
+
+            cursor:pointer;
+
+            transition:0.3s;
+        }
+
+        button:hover{
+
+            transform:scale(1.03);
+            opacity:0.9;
+        }
+
+        #respuesta{
+
+            margin-top:20px;
+            text-align:center;
+            font-weight:bold;
+            color:#4ade80;
+        }
+
+        .footer{
+
+            text-align:center;
+            margin-top:20px;
+            color:#94a3b8;
+            font-size:12px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <div class="logo">
+
+        <!-- CAMBIA ESTA IMAGEN POR TU LOGO -->
+        <img src="https://cdn-icons-png.flaticon.com/512/2489/2489756.png">
+
+        <h1>PayFlow</h1>
+
+        <p>Procesamiento Inteligente de Transacciones</p>
+
+    </div>
+
+    <input type="text" id="usuario" placeholder="Nombre de usuario">
+
+    <select id="tipo">
+
+        <option value="compra">🛒 Compra</option>
+        <option value="retiro">💵 Retiro</option>
+        <option value="transferencia">🔄 Transferencia</option>
+
+    </select>
+
+    <input type="number" id="monto" placeholder="Monto de la transacción">
+
+    <button onclick="enviarTransaccion()">
+
+        Enviar Transacción
+
+    </button>
+
+    <div id="respuesta"></div>
+
+    <div class="footer">
+
+        Azure Functions + Cosmos DB + Service Bus
+
+    </div>
+
+</div>
+
+<script>
+
+async function enviarTransaccion(){
+
+    const usuario = document.getElementById("usuario").value;
+    const tipo = document.getElementById("tipo").value;
+    const monto = document.getElementById("monto").value;
+
+    const datos = {
+
+        usuario: usuario,
+        tipo: tipo,
+        monto: parseInt(monto)
+
+    };
+
+    try{
+
+        document.getElementById("respuesta").innerHTML =
+            "⏳ Procesando transacción...";
+
+        const response = await fetch(
+            "https://func-payflow01-d6cehxgmbpd8azg9.brazilsouth-01.azurewebsites.net/api/procesarTransaccionHttp",
+            {
+                method:"POST",
+                headers:{
+                    "Content-Type":"application/json"
+                },
+                body: JSON.stringify(datos)
+            }
+        );
+
+        document.getElementById("respuesta").innerHTML =
+            "✅ Transacción enviada correctamente";
+
+    }catch(error){
+
+        document.getElementById("respuesta").innerHTML =
+            "❌ Error al enviar";
+
+        console.log(error);
+    }
+}
+
+</script>
+
+</body>
+</html>
